@@ -17,3 +17,20 @@ dependencies {
 ```
 
 Get newest version from [github.com/AdamBurdik/lore-template-engine/releases](https://github.com/AdamBurdik/lore-template-engine/releases/)
+
+### 3. Define dependency in your plugin.yml
+```yml
+# plugin.yml
+depend: [LoreTemplateEngine]
+```
+
+or paper-plugin.yml
+```yml
+# paper-plugin.yml
+dependencies:
+  server:
+    LoreTemplateEngine:
+      load: BEFORE
+      required: true
+      join-classpath: true
+```
