@@ -1,10 +1,10 @@
 # Nexo
 
-[Nexo](https://www.spigotmc.org/resources/nexo.100331/)
+[Nexo](https://nexomc.com)
 
 Place a config like this in your items folder, e.g. `items/flame_sword.yml`:
 
-```yaml
+```yml
 flame_sword:
   material: NETHERITE_SWORD
   itemname: Flame Sword
@@ -40,7 +40,7 @@ The `lte:` block is the same data you would otherwise set with `/lore set`:
 
 `vanilla_extended` is a starter template, but you can point `template` at any template you define in your
 [template config](User-Guide-Templates). The variables and groups you list under `lte:` must match the `var` and
-`group` nodes your template renders — see [Variables](User-Guide-Variables) and [Groups](User-Guide-Groups) for how
+`group` nodes your template renders. See [Variables](User-Guide-Variables) and [Groups](User-Guide-Groups) for how
 to define them.
 
 Place a config like this in your items folder, e.g. `items/flame_sword.yml`:
