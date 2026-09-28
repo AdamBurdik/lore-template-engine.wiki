@@ -7,3 +7,7 @@
 ### Developer API
 * [[Dependency|Developer‐API‐Dependency]]
 * [[Usage|Developer‐API‐Usage]]
+
+### Plugin Integrations
+* [[Overview|Plugin-Integrations]]
+* [[Nexo|Plugin-Integrations-Nexo]]
