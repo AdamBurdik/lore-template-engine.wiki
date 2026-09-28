@@ -5,9 +5,9 @@ Items are tagged with a template ID (via PDC), and their lore is generated from 
 
 The config is split into three layers:
 
-- **[Variables](User-Guide-Variables)** — single values read from an item (`rarity`, `item_level`)
-- **[Groups](User-Guide-Groups)** — lists of values read from an item (`enchantments`, `tags`)
-- **[Templates](User-Guide-Templates)** — arrange variables and groups into an actual lore layout
+- **[Variables](User-Guide-Variables)** single values read from an item (`rarity`, `item_level`)
+- **[Groups](User-Guide-Groups)** lists of values read from an item (`enchantments`, `tags`)
+- **[Templates](User-Guide-Templates)** arrange variables and groups into an actual lore layout
 
 Each concept has its own page. Once you understand the building blocks, read how to **[apply a template to an
 item](User-Guide-Templates#applying-a-template-to-an-item)**.
