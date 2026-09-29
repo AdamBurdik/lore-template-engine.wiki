@@ -60,6 +60,61 @@ template "vanilla" {
 }
 ```
 
+## Sections
+
+`section "name" { ... }` groups a block of template nodes under a name, so another template can reuse it via
+`extends` + `insert`, instead of copy-pasting the same lines into every child.
+
+```kdl
+template "vanilla" {
+    section "enchantments" {
+        group "enchantments" each="<gray><ench_name> <ench_level_roman>" empty="skip"
+    }
+
+    section "attributes" {
+        blank collapse-if-empty="attributes"
+        text "<gray>When in Main Hand:" collapse-if-empty="attributes-main-hand"
+        group "attributes-main-hand" each=" <attr_color><attr_value> <attr_name>" empty="skip"
+        ...
+    }
+}
+```
+
+Rendered on its own, a template with sections works like one without them. Each section's contents render inline, in
+the order the sections are declared. Sections only matter once another template extends this one.
+
+Extending with `insert` lets a child decide where each section goes, instead of everything from the parent being
+appended after the child's own content:
+
+```kdl
+template "vanilla_extended" extends="vanilla" tooltip-style="simple" {
+    var "rarity"
+
+    insert "enchantments"
+
+    blank collapse-if-empty="description"
+    group "description" each="<gray><line>" empty="skip"
+
+    insert "attributes"
+}
+```
+
+This renders rarity, then the enchantments section, then description, then attributes. That order is something the
+parent alone cannot express.
+
+Two modes, decided per child:
+
+- **No `insert` used at all.** The child falls back to plain append: everything from the parent comes first (sections
+  rendered inline, in their declared order), then the child's own nodes. This is the original `extends` behavior,
+  unchanged.
+- **Any `insert` used.** The child switches to fully explicit placement. Every parent section must be placed somewhere
+  with its own `insert`, or the config fails to load with an error naming the missing section. This stops a forgotten
+  `insert` from silently dropping content. You either use `insert` and place everything, or you don't use it and get
+  the whole parent for free.
+
+A parent's sections are also visible to a grandchild further down an extension chain, unless the grandchild redefines a
+section with the same name. In that case its own version wins.
+
 ## Extending templates
 
 `extends` reuses another template's nodes and appends new nodes after them:
