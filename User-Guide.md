@@ -1,3 +1,5 @@
+> **Notice:** This wiki may be outdated due to its beta release. Breaking changes may happen often, so users should check the [default resources on GitHub](https://github.com/AdamBurdik/lore-template-engine/tree/main/src/main/resources) for examples.
+
 The Lore Template Engine lets you define custom item lore/tooltips through config.
 
 Items are tagged with a template ID (via PDC), and their lore is generated from that template whenever the item changes
