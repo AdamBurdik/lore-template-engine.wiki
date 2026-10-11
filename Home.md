@@ -7,9 +7,9 @@ Items are tagged with a template ID (via PDC), and their lore is generated from 
 
 The config is split into three layers:
 
-- **Variables** single values read from an item (`rarity`, `item_level`)
-- **Groups** lists of values read from an item (`enchantments`, `tags`)
-- **Templates** arrange variables and groups into an actual lore layout
+- **Variables** = single values read from an item (`rarity`, `item_level`)
+- **Groups** = lists of values read from an item (`enchantments`, `tags`)
+- **Templates** = arrange variables and groups into an actual lore layout
 
 ## Getting started
 
