@@ -1,42 +1,57 @@
 # Templates
 
-A template arranges variables, groups, literal text, and blank lines into a lore layout.
+A template arranges variables, groups, text, and blank lines into a lore layout.
 
 ## Node types
 
 | Node                                  | Purpose                                                          |
 |---------------------------------------|------------------------------------------------------------------|
-| `text "..."`                          | A literal line. MiniMessage formatting only, no data lookup.     |
-| `var "name"`                          | Renders a declared variable's value. Supports `prefix`/`suffix`. |
-| `group "name" each="..." empty="..."` | Renders a declared group's elements.                             |
+| `text "..."`                          | A line with only text and MiniMessage formatting.                |
+| `var "name"`                          | Shows a variable. Supports `display`, `prefix`, and `suffix`.    |
+| `group "name" each="..." empty="..."` | Shows the values of a group.                                     |
 | `blank`                               | An empty lore line.                                              |
+| `section "name" { ... }`              | A named block that another template can reuse with `insert`.     |
 
-## Conditional lines with `collapse-if-empty`
+If a variable uses a transformer, add `display`:
 
-Any node can take `collapse-if-empty="<group-id>"`. If that group rendered zero elements, the node itself is skipped.
-This lets you write section headers and separators that only appear when there's actually something to show:
+```kdl
+var "rarity" display="<color><label>"
+```
+
+## Example
 
 ```kdl
 template "weapon_default" {
     text "<red>Hello, World"
-    
+
     blank collapse-if-empty="enchantments"
     text "<gold>Enchantments:" collapse-if-empty="enchantments"
     group "enchantments" each="<yellow><ench_name> <ench_level_roman>" empty="skip"
     text "<gold>-------------" collapse-if-empty="enchantments"
-    
+
     blank collapse-if-empty="attributes"
     text "<gray>When in Main Hand:" collapse-if-empty="attributes-main-hand"
-    
     group "attributes-main-hand" each=" <attr_color><attr_value> <attr_name>" empty="skip"
+
     text "<red>This is footer!"
 }
 ```
 
-If the item has no enchantments, the header, group, and divider all vanish. Only "Hello, World" and "This is footer!"
-remain, with no leftover gap.
+If the item has no enchantments, the blank line, the header, the group, and the divider are all skipped. No empty gap is left behind.
 
-## A full "vanilla-style" tooltip template
+## Conditional lines with `collapse-if-empty`
+
+Any node can use `collapse-if-empty="<group-id>"`.
+
+If that group has no values, the node is skipped. This is useful for headers, blank lines, and dividers that should only appear when there is something to show.
+
+```kdl
+blank collapse-if-empty="description"
+text "<gray>Description:" collapse-if-empty="description"
+group "description" each="<gray><line>" empty="skip"
+```
+
+## A vanilla-style template
 
 ```kdl
 template "vanilla" {
@@ -62,8 +77,7 @@ template "vanilla" {
 
 ## Sections
 
-`section "name" { ... }` groups a block of template nodes under a name, so another template can reuse it via
-`extends` + `insert`, instead of copy-pasting the same lines into every child.
+A `section` gives a block of template nodes a name. Another template can then reuse that block with `insert`.
 
 ```kdl
 template "vanilla" {
@@ -80,15 +94,29 @@ template "vanilla" {
 }
 ```
 
-Rendered on its own, a template with sections works like one without them. Each section's contents render inline, in
-the order the sections are declared. Sections only matter once another template extends this one.
+A template with sections works the same as one without sections. The section content renders in the same place where the section is written.
 
-Extending with `insert` lets a child decide where each section goes, instead of everything from the parent being
-appended after the child's own content:
+Sections only matter when another template extends this template.
+
+## Extending templates
+
+Use `extends` to reuse another template.
+
+```kdl
+template "vanilla_extended" extends="vanilla" {
+    blank collapse-if-empty="description"
+    group "description" each="<gray><line>" empty="skip"
+    var "rarity" display="<color><label>"
+}
+```
+
+If the child does not use `insert`, the parent content comes first, then the child content.
+
+If the child uses `insert`, only the sections it inserts are added:
 
 ```kdl
 template "vanilla_extended" extends="vanilla" tooltip-style="simple" {
-    var "rarity"
+    var "rarity" display="<color><label>"
 
     insert "enchantments"
 
@@ -99,60 +127,36 @@ template "vanilla_extended" extends="vanilla" tooltip-style="simple" {
 }
 ```
 
-This renders rarity, then the enchantments section, then description, then attributes. That order is something the
-parent alone cannot express.
+This shows rarity first, then the enchantments section, then the description, then the attributes section.
 
-Two modes, decided per child:
+In this mode, parent content outside a section is not added. `insert` only works when the template uses `extends`.
 
-- **No `insert` used at all.** The child falls back to plain append: everything from the parent comes first (sections
-  rendered inline, in their declared order), then the child's own nodes. This is the original `extends` behavior,
-  unchanged.
-- **Any `insert` used.** The child switches to fully explicit placement. Every parent section must be placed somewhere
-  with its own `insert`, or the config fails to load with an error naming the missing section. This stops a forgotten
-  `insert` from silently dropping content. You either use `insert` and place everything, or you don't use it and get
-  the whole parent for free.
+A grandchild template can also use sections from a parent. If the grandchild defines a section with the same name, its own section is used.
 
-A parent's sections are also visible to a grandchild further down an extension chain, unless the grandchild redefines a
-section with the same name. In that case its own version wins.
-
-## Extending templates
-
-`extends` reuses another template's nodes and appends new nodes after them:
-
-```kdl
-template "vanilla_extended" extends="vanilla" {
-    blank collapse-if-empty="description"
-    group "description" each="<gray><line>" empty="skip"
-    var "rarity"
-}
-```
-
-This renders everything from `vanilla`, then the description block, then rarity, in that order, since new nodes are
-appended at the end.
-
-## Resourcepack integration
+## Resource pack integration
 
 `tooltip-style` applies a tooltip-style data component to the item:
 
 ```kdl
 template "vanilla_extended" extends="vanilla" tooltip-style="simple" {
-	blank collapse-if-empty="description"
-	group "description" each="<gray><line>" empty="skip"
-	var "rarity"
+    blank collapse-if-empty="description"
+    group "description" each="<gray><line>" empty="skip"
+    var "rarity" display="<color><label>"
 }
 ```
 
+If both a child and a parent set `tooltip-style`, the child value wins.
+
 ## Applying a template to an item
 
-Items reference their template via a single PDC tag (`template_id`). Whenever that item changes in a way that should
-affect lore (enchanted, crafted, repaired, or set manually via command), the plugin rebuilds the lore from the current
-template + current PDC/item data.
+Items store their template ID in a PDC tag (`template_id`).
+
+When the item changes in a way that should update lore (enchanted, crafted, repaired, or set by command), the plugin rebuilds the lore from the current template and item data.
 
 ```kdl
-/lore set template weapon_default
-/lore set variable rarity epic
-/lore set group description Example description.\nThis will be on second line\nThird line
+/lte set template weapon_default
+/lte set variable rarity epic
+/lte group set description Example description.\nThis will be on second line\nThird line
 ```
 
-Use `\n` (or actual newlines in the command) to write a group with multiple lines. `/lore set group` accepts any number
-of values.
+Use `\n` (or real newlines in the command) to add many lines. `/lte group set` accepts any number of values.

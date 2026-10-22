@@ -1,9 +1,15 @@
 # Groups
 
-A group represents a list of values read from an item. Either builtin (engine reads it directly off the `ItemStack`)
-or PDC-backed (admin-defined data stored as a delimited list).
+A group is a list of values read from an item.
 
-Group definitions only describe the **data source**, never rendering.
+There are two kinds:
+
+- **Builtin**: the plugin reads the values directly from the item (for example enchantments or attributes).
+- **PDC**: the values are stored in the item PDC (for example tags or description lines).
+
+A group definition only describes where the data comes from. The template decides how it looks.
+
+## Builtin groups
 
 ```kdl
 group "enchantments" {
@@ -17,8 +23,7 @@ group "attributes" {
 }
 ```
 
-Attribute groups can be pre-filtered by equipment slot, useful for rendering a vanilla-style "When on Head: / When in
-Main Hand:" layout:
+Attribute groups can be filtered by equipment slot. This is useful for a vanilla-style tooltip:
 
 ```kdl
 group "attributes-main-hand" {
@@ -50,7 +55,9 @@ group "attributes-feet" {
 }
 ```
 
-Admin-defined groups are backed by a PDC-stored list:
+## PDC groups
+
+`source "pdc"` reads a list from the item PDC.
 
 ```kdl
 group "tags" {
@@ -64,15 +71,43 @@ group "description" {
     value-name "line"
 // exposes: <line>
 }
+```
 
-group "abilities" {
-    source "pdc" key="abilities" type="string_list"
-    value-name "ability"
-// exposes: <ability>
+`value-name` sets the placeholder name used in a template `each` string. For `tags`, that is `<tag>`.
+
+## Group transformers
+
+A group can also use a transformer.
+
+For a PDC group, the transformer looks up each stored value. You do not need a `key`:
+
+```kdl
+group "gem_sockets" {
+    source "pdc" key="gem_sockets" type="string_list"
+    value-name "gem_socket"
+    transformer "gem_lookup"
+// exposes: <gem_socket>, <color>, <icon>, <label>
 }
 ```
 
-`value-name` sets the placeholder name usable inside a template `each` string. For `tags`, thats `<tag>`.
+For a builtin group, you must add `key` to tell the transformer which field to use:
+
+```kdl
+group "styled_enchantments" {
+    builtin "enchantments"
+    transformer "ench_style" key="ench_id"
+// exposes: <color>, <icon>, <ench_name>, <ench_level>, <ench_level_roman>
+}
+```
+
+The key must be a text field from the builtin group:
+
+- `enchantments`: `ench_id`, `ench_level`, `ench_level_roman`
+- `attributes`: `attr_value`, `attr_slot`, `attr_color`
+
+A transformer can provide `<color>`, `<icon>`, and `<label>`. Read more on the [Transformers](User-Guide-Transformers) page.
+
+If no entry matches, the transformer uses its `fallback`. If there is no fallback, a PDC group element is skipped.
 
 ## Using a group in a template
 
@@ -80,9 +115,9 @@ group "abilities" {
 group "enchantments" each="<gray><ench_name> <ench_level_roman>" empty="skip"
 ```
 
-| Property   | Description                                                                                                        |
-|------------|--------------------------------------------------------------------------------------------------------------------|
-| `each`     | Format string rendered once per element. Uses the group exposed placeholders, plus MiniMessage tags.               |
-| `empty`    | What happens with zero elements. Currently: `skip` (render nothing).                                               |
-| `joiner`   | Optional separator string, used with `inline`.                                                                     |
-| `inline`   | If `true`, all elements are joined into a single lore line using `joiner` instead of one line per element.         |
+| Option   | Description                                                                                     |
+|----------|-------------------------------------------------------------------------------------------------|
+| `each`   | Format string rendered once for each value. It can use group placeholders and MiniMessage tags. |
+| `empty`  | What to do when the group has no values. Currently: `skip`.                                     |
+| `joiner` | Optional separator, used with `inline`.                                                         |
+| `inline` | If `true`, all values are joined into one lore line instead of one line per value.              |

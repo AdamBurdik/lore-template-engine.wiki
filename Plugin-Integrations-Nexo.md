@@ -2,7 +2,7 @@
 
 [Nexo](https://nexomc.com)
 
-Place a config like this in your items folder, e.g. `items/flame_sword.yml`:
+Place a config like this in your items folder, for example `items/flame_sword.yml`:
 
 ```yml
 flame_sword:
@@ -28,19 +28,18 @@ flame_sword:
 
 ## How it maps to LTE
 
-The `lte:` block is the same data you would otherwise set with `/lore set`:
+The `lte:` block contains the same data you would normally set with `/lte`:
 
-| LTE concept      | Command equivalent                            | `lte:` block |
-|------------------|-----------------------------------------------|--------------|
-| Template         | `/lore set template vanilla_extended`         | `template`   |
-| Variable         | `/lore set variable rarity legendary`         | `variables`  |
-| Group            | `/lore set group tags fire unique`            | `groups`     |
+| LTE concept | Command equivalent                      | `lte:` block |
+|-------------|-----------------------------------------|--------------|
+| Template    | `/lte set template vanilla_extended`    | `template`   |
+| Variable    | `/lte set variable rarity legendary`    | `variables`  |
+| Group       | `/lte group set tags fire unique`       | `groups`     |
 
-## Putting your own template together
+Variable values must match the transformer entries. For example, `rarity: legendary` matches `entry "legendary"` in the `rarity_lookup` transformer.
 
-`vanilla_extended` is a starter template, but you can point `template` at any template you define in your
-[template config](User-Guide-Templates). The variables and groups you list under `lte:` must match the `var` and
-`group` nodes your template renders. See [Variables](User-Guide-Variables) and [Groups](User-Guide-Groups) for how
-to define them.
+## Using your own template
 
-Place a config like this in your items folder, e.g. `items/flame_sword.yml`:
+`vanilla_extended` is only a starter template. You can use any template from your [template config](User-Guide-Templates).
+
+The variables and groups under `lte:` must match the `var` and `group` nodes in that template. See [Variables](User-Guide-Variables) and [Groups](User-Guide-Groups) for how to define them.

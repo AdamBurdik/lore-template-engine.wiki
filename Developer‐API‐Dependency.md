@@ -1,30 +1,32 @@
-To use the Lore Template Engine API you need to include it in your build script.
+To use the Lore Template Engine API, add it to your build script.
 
-The project is not hosted anywhere, there-for you need to use jitpack.
+The project is not in a public Maven repository, so use JitPack.
 
-### 1. Add jitpack to your repositories
+### 1. Add JitPack to your repositories
 ```kotlin
 repositories {
     maven { url = uri("https://jitpack.io") }
 }
 ```
 
-### 2. Add LTE to your dependencies as compile only
+### 2. Add LTE as a compile-only dependency
 ```kotlin
 dependencies {
     compileOnly("com.github.AdamBurdik:lore-template-engine:<version>")
 }
 ```
 
-Get newest version from [github.com/AdamBurdik/lore-template-engine/releases](https://github.com/AdamBurdik/lore-template-engine/releases/)
+Get the newest version from [GitHub releases](https://github.com/AdamBurdik/lore-template-engine/releases/).
 
-### 3. Define dependency in your plugin.yml
+### 3. Add LTE as a dependency in your plugin config
+
+For `plugin.yml`:
 ```yml
 # plugin.yml
 depend: [LoreTemplateEngine]
 ```
 
-or paper-plugin.yml
+Or for `paper-plugin.yml`:
 ```yml
 # paper-plugin.yml
 dependencies:
