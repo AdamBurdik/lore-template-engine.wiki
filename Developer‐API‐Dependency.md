@@ -23,7 +23,7 @@ Get the newest version from [GitHub releases](https://github.com/AdamBurdik/lore
 For `plugin.yml`:
 ```yml
 # plugin.yml
-depend: [LoreTemplateEngine]
+depend: [LTE]
 ```
 
 Or for `paper-plugin.yml`:
@@ -31,7 +31,7 @@ Or for `paper-plugin.yml`:
 # paper-plugin.yml
 dependencies:
   server:
-    LoreTemplateEngine:
+    LTE:
       load: BEFORE
       required: true
       join-classpath: true
