@@ -3,7 +3,7 @@ To use the plugin API, you need a `LoreTemplateAPI` instance.
 You can get it like this:
 
 ```java
-Plugin plugin = Bukkit.getPluginManager().getPlugin("LoreTemplateEngine");
+Plugin plugin = Bukkit.getPluginManager().getPlugin("LTE");
 if (!(plugin instanceof LoreTemplateAPI api) || !plugin.isEnabled()) {
     throw new IllegalStateException("LoreTemplateEngine is missing or failed to enable");
 }
