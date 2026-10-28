@@ -1,14 +1,6 @@
 # Transformers
 
-A transformer changes a raw value into display fields. It can provide:
-
-- `<color>` for text color and formatting
-- `<icon>` for a short icon or prefix
-- `<label>` for display text
-
-Right now only these three fields work. In the future you will be able to use any field name.
-
-A transformer is useful for values like rarity, gems, or enchantment styles.
+A transformer changes a raw value into display fields. It# s useful for values like rarity, gems, or enchantment styles.
 
 ## Example
 
@@ -43,7 +35,9 @@ transformer "rarity_lookup" {
 
 Each `entry` matches one raw value. The value must match exactly.
 
-You can use any of the three fields. If a field is missing, it is empty.
+You can use any name for the field `color` and `label` are just examples.
+
+If a field is missing, it is empty.
 
 ## Fallback
 
