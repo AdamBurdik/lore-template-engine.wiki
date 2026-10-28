@@ -6,6 +6,8 @@ A transformer changes a raw value into display fields. It can provide:
 - `<icon>` for a short icon or prefix
 - `<label>` for display text
 
+Right now only these three fields work. In the future you will be able to use any field name.
+
 A transformer is useful for values like rarity, gems, or enchantment styles.
 
 ## Example
